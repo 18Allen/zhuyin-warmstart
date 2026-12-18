@@ -1,0 +1,276 @@
+# Which differences between Apple's output and the original should NOT count as a mistake.
+# Edit, then re-run:  python3 benchmark/score.py ... (see docs/benchmark.md)
+# One group per line, items separated by spaces. Items can be single characters or whole words.
+# Lines starting with # are ignored. Delete or comment out a line to count those swaps as errors again.
+
+[same]
+# Interchangeable: the swap counts as CORRECT.
+# Pronouns: same reading, only the writer knows which one.
+他 她 它 牠 祂
+你 妳
+# Variant characters
+台 臺
+裡 裏
+著 着
+為 爲
+啟 啓
+線 綫
+峰 峯
+污 汙
+麵 麪
+牆 墻
+蹤 踪
+布 佈
+才 纔
+蘇 甦
+秘 祕
+回 迴
+念 唸
+吃 喫
+眾 衆
+群 羣
+鋪 舖
+家 傢
+卷 捲
+恒 恆
+周 週
+濕 溼
+痴 癡
+姐 姊
+麼 麽
+分 份
+記 紀
+什 甚
+市 巿
+游 遊
+佔 占
+閱 閲
+捂 摀
+沉 沈
+煙 菸
+稈 桿
+# Both standard spellings (MOE lists both; 熱衷 is more common)
+熱中 熱衷
+# Uncomment to also accept 的/地/得 mix-ups:
+# 的 地 得
+
+[name]
+# Personal names. Left out of the fair score unless the name is very common in Taiwan or a famous
+# figure (then don't list it). The name list itself is kept private (personal names from the source texts).
+
+[rare]
+# The original is a rare word and Apple chose a much more common one. Left out of the fair score.
+# A line with ONE word means: any error inside that whole word (e.g. 四破魚, a Taiwanese fish name)
+# is left out, but only where the whole word appears. A line with two items is a specific pair.
+# The automatic rule (settings below) already catches many of these.
+四破魚
+
+[drop]
+# Pairs whose clause is left out entirely: the source text is off (typo, non-standard form,
+# Taiwanese written phonetically) or not Taiwan Mandarin.
+
+[honest]
+# Homophone word pairs you accept as an "honest" mistake: both are real, common words, and only
+# wider context can tell them apart. Counted separately, not as correct, and left out of the fair score.
+# The automatic rule (settings below) already adds pairs where BOTH words are common dictionary words.
+# Add pairs it misses, e.g.:
+# 短句 短劇
+
+[real]
+# Pairs the automatic rule calls honest that you still want counted as real errors, e.g.:
+# 書寫 輸血
+
+[not_taiwan]
+# Test clauses containing any of these are dropped from scoring: Cantonese or simplified Chinese
+# that slipped into the web corpus. One marker per line (a character or a string).
+嘅
+唔
+咗
+嘢
+冇
+佢
+喺
+啲
+嗰
+嚟
+咩
+什么
+这
+们
+说
+时
+国
+发
+过
+对
+学
+门
+
+[settings]
+# --- automatic rules; set a use_ switch to 0 to turn a rule off ---
+# rare: Apple chose common dictionary words (common_freq above), the original is not common
+#       and occurs fewer than rare_count times in the training text.
+rare_count = 3
+# context: only for a single-character swap between two common characters (each seen at least
+#   context_char_count times in the training text), e.g. 在/再, 已/以, 生/聲. A character-bigram model
+#   of the training text (330k Taiwanese clauses, never the test text) scores the original against
+#   Apple's choice using the neighbouring characters. If the original is NOT at least context_ratio
+#   times more likely, only longer context could decide, so it is left out. If it IS (年生 vs 年聲,
+#   走在 vs 走再, 中部內 vs 中不內), it stays a real error.
+use_context_rule = 1
+context_ratio = 10
+context_char_count = 1000
+# A word counts as "common" if its libchewing frequency is at least this.
+# (100 is about the top quarter of two-character words; 一般 = 23574, 書寫 = 849, 短句 = 12.)
+common_freq = 100
+# 1 = errors on or next to 一 are always real (the tone-convention issue rows target), never honest.
+yi_always_real = 1
+
+# ===== REVIEW (native-speaker review of the most frequent error pairs, 2026-12-18) =====
+[name]
+[rare]
+襄理 鄉里
+似 四
+童乩 同機
+微 威
+終站 終戰
+四 似
+施力 失利
+病氣 摒棄
+岳家 越加
+拭淨 視鏡
+兀自 誤字
+詩獎 師講
+髮 法
+師培 失陪
+新電視 新店市
+召會 照會
+施與 失語
+[same]
+老闆娘 老板娘
+檯 台
+滷 魯
+揹著 背著
+瞭解 了解
+想象 想像
+瞭解 了解
+英吋 英寸
+於 于
+報道 報導
+板 版
+岩 巖
+瞭 了
+至愛 摯愛
+下頜 下頷
+[honest]
+嘛 嗎
+肌理 機理
+世故 事故
+回聲 回升
+烤 考
+箱 香
+深 伸
+基數 奇數
+管治 管制
+[drop]
+巿 服
+以致於 以至於
+病與 並與
+沓沓仔 踏踏載
+嘅 慨
+氹 當
+丶 主
+什么 神妖
+承批 成批
+經會 精繪
+滙 會
+濟奇 祭旗
+唔 無
+散叫 傘教
+非紅衣進 緋紅一進
+基大區 幾大區
+[real]
+妻 七
+三位 三味
+勉強 免搶
+姐 解
+般 班
+我得 我的
+坐 做
+河 和
+組決審 阻絕沈
+自 字
+不了 步了
+划 滑
+皆 接
+篇 偏
+牆 強
+亮 量
+陽 楊
+刺 次
+樹 數
+雨 與
+汗 和
+陽 羊
+與 雨
+衫 山
+鐘 中
+式 勢
+嗅聞 秀文
+電 店
+痠麻 酸麻
+戴 帶
+鳴 名
+喜 洗
+亮面 涼麵
+舊 就
+網 往
+盒 和
+龜 歸
+煮 主
+櫃員 桂圓
+喚 換
+淡淡 蛋蛋
+住 著
+得很 的很
+粥 周
+蜂 風
+照蔭 趙胤
+叢 從
+敬 靜
+溶 融
+鰱 漣
+八次魚刺 吧次於次
+照得 趙地
+圍城裏 為城裡
+避 幣
+辛 心
+蜷 全
+徬徨 彷徨
+細嚼慢嚥 係覺慢咽
+味 為
+妝 裝
+疾 及
+吆 喲
+均 軍
+痠楚 酸楚
+惟 為
+欄 藍
+列 烈
+食記 實際
+啟 起
+盡量 勁量
+幽 優
+或欄 霍蘭
+壁 臂
+與 雨
+校 叫
+前 錢
+家具 家聚
+葉 夜
+只 紙
+家 加
+課群 客群
+實務課群 食物客群
+蚊 文
+# ===== END REVIEW =====
