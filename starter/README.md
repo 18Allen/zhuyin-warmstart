@@ -28,6 +28,14 @@ The table has 96 entries, in the order they should be added (oldest first):
 
 **How the 96 were chosen:** each entry was tested on its own against training text and kept only if it fixed sentences without breaking any (E24).
 
+**Scope of this version:** these rows are a **typing-convenience** fix. They let the input method find the intended word when 一 is typed in its base tone, but they don't address errors Apple makes when the tones are typed correctly.
+
+The next version of `rows.tsv` will add rows mined from training-text errors and tested one by one:
+- words Apple is missing (勉強 → 免搶, 嗅聞 → 秀文);
+- wrong defaults between real words (首付 → 首富, 家具 → 加劇), only where they fix more than they break;
+- other tone shortcuts (不必 typed ㄅㄨˋ ㄅㄧˋ → 布幣);
+- frequent phrases where context decides.
+
 ---
 
 ## Route A: type once (30 words)

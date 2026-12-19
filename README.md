@@ -20,14 +20,25 @@ The first system measured is Apple's built-in Traditional Chinese Zhuyin input o
 | Stock Apple, exact match | 70.3% | 68.1% |
 | Stock Apple, fair score (no avoidable error) | 83.8% | 80.5% |
 | **Best starter: 96 rows + warm-started model** | **8.8% fewer errors** (fixed 362, broke 131) | **7.0% fewer errors** (fixed 107, broke 38) |
-| **Safest starter: 96 rows only** | 5.8% fewer errors (broke 2) | 2.8% fewer errors (broke 0) |
+| **Safest starter: 96 rows only** (the 一 tone shortcut) | 5.8% fewer errors (broke 2) | 2.8% fewer errors (broke 0) |
 
 The full table for all 15 configurations is in [results/REPORT.md](results/REPORT.md).
 
 **What the numbers say:**
 - **About 16% of literary sentences** still have an avoidable error on a fresh Mac. The errors are a long tail: 87% of the distinct real-error pairs occur only once in 16,248 test sentences. No word list can cover that.
-- **Rows:** 96 words containing 一 (一般, 一樣, 在一起 …) added to the input method's learned-word list under the reading people actually type (ㄧ, first tone). Apple's dictionary only has them under the tone-changed reading (一般 as ㄧˋ ㄅㄢ), so typing ㄧ ㄅㄢ gives 一班. Each row was tested on its own: together they fix 155 literary sentences and break 2, the safe part of a starter. This is the only row pack tested so far, and it covers only the 一 class; rows for other errors (defaults that are wrong even without context, like 職涯 → 植牙) are untested.
+- **What the current rows do.** The 96 rows are words containing 一 (一般, 一樣, 在一起 …), added to the input method's learned-word list under the reading most people actually type. That reading has 一 in its base tone ㄧ, not the tone-changed ㄧˊ/ㄧˋ: 一旦 is typed ㄧ ㄉㄢˋ, not ㄧˊ ㄉㄢˋ. Apple's dictionary has these words only under the tone-changed reading, so typing ㄧ ㄅㄢ gives 一班.
+
+  The rows make the input method **forgiving of this common tone shortcut**: even with the "wrong" tone, it still finds the more likely word. Each row was tested on its own; together they fix 155 literary sentences and break 2.
+- **What they don't do.** They cover only the 一 tone shortcut. They don't touch the errors Apple makes when you type the **correct** tones, which are most of the remaining errors. Read the row numbers above as a typing-convenience gain, not as a fix for Apple's word choice in general.
 - **Warm-starting the input method's adaptive language model** with Taiwanese text fixes more but also breaks more: about one sentence broken for every 1.5–2.5 fixed (warm-start alone). The trade-off favors it only when the training text matches the test domain. Boosting known error words alone made things worse.
+- **The warm-start is not limited to 一.** About half of the best combination's fixes are other errors decided by nearby words: 為求酒放 → 為求久放, 疾病香柏者 → 疾病相搏者, 失陪機構 → 師培機構. It also causes nearly all the broken sentences.
+- **The next version of `rows.tsv`** will be mined from errors in the training text and tested one row at a time. It will target:
+  - **words Apple is missing:** 勉強 typed correctly gives 免搶; 嗅聞 gives 秀文;
+  - **wrong defaults between two real words:** 首付 → 首富, 家具 → 加劇. These are kept only where a row fixes more than it breaks;
+  - **other tone shortcuts:** 不必 typed ㄅㄨˋ ㄅㄧˋ gives 布幣;
+  - **frequent phrases where context decides:** phrase rows.
+
+  Context errors on single characters (妻 → 七, 前 → 錢) are beyond what rows can fix safely.
 - **The best combination cuts avoidable errors by 7–9%.** The original goal was a 20–30% reduction, so starters alone don't reach it on general text. Even picking the best of the 15 configurations separately for each sentence would fix only 23% (literary) and 18% (web). That points to context-aware methods rather than bigger word lists.
 
 ## Use it yourself
@@ -37,7 +48,7 @@ The full table for all 15 configurations is in [results/REPORT.md](results/REPOR
 | Route | What you do | Effect in the benchmark |
 |---|---|---|
 | **A. Type once to change the default** | type 30 listed words and pick them | small (fixes 14 test sentences) |
-| **B. Add rows** | add 96 learned words to the input method's word database, with a backup | 5.8% fewer avoidable errors on literary text, none broken |
+| **B. Add rows** | add 96 learned words to the input method's word database, with a backup | 5.8% fewer avoidable errors on literary text (the 一 tone shortcut), 2 sentences broken |
 | **C. Warm-start** | pre-train the adaptive language model on Taiwanese text | with B: 8.8% fewer errors, but some sentences break; **untested on a live Mac** |
 
 Routes B and C touch undocumented files, so the repository describes the procedure and gives the word list, but no code that edits Apple's data.
