@@ -9,7 +9,7 @@ This project builds a benchmark to answer both questions.
 - **The keys a person would type:** checked against the Ministry of Education dictionaries.
 - **A fair error count:** only mistakes a better input method could avoid. Interchangeable forms (他/她, 臺/台), names, rare words and homophones that need wider context are counted separately.
 
-The first system measured is Apple's built-in Traditional Chinese Zhuyin input, on macOS 27.2.
+The first system measured is Apple's built-in Traditional Chinese Zhuyin input on my Mac (macOS 27.2), in a fresh state with no personal learning history.
 
 ![Error reduction by starter method](results/error_reduction.png)
 
@@ -26,7 +26,7 @@ The full table for all 15 configurations is in [results/REPORT.md](results/REPOR
 
 **What the numbers say:**
 - **About 16% of literary sentences** still have an avoidable error on a fresh Mac. The errors are a long tail: 87% of the distinct real-error pairs occur only once in 16,248 test sentences. No word list can cover that.
-- **Rows** are 96 learned entries for words with 一, each tested on its own. They fix 155 literary sentences and break 2. They're the safe part of a starter.
+- **Rows:** 96 words containing 一 (一般, 一樣, 在一起 …) added to the input method's learned-word list under the reading people actually type (ㄧ, first tone). Apple's dictionary only has them under the tone-changed reading (一般 as ㄧˋ ㄅㄢ), so typing ㄧ ㄅㄢ gives 一班. Each row was tested on its own: together they fix 155 literary sentences and break 2, the safe part of a starter. This is the only row pack tested so far, and it covers only the 一 class; rows for other errors (defaults that are wrong even without context, like 職涯 → 植牙) are untested.
 - **Warm-starting the input method's adaptive language model** with Taiwanese text fixes more but also breaks more: about one sentence broken for every 1.5–2.5 fixed (warm-start alone). The trade-off favors it only when the training text matches the test domain. Boosting known error words alone made things worse.
 - **The best combination cuts avoidable errors by 7–9%.** The original goal was a 20–30% reduction, so starters alone don't reach it on general text. Even picking the best of the 15 configurations separately for each sentence would fix only 23% (literary) and 18% (web). That points to context-aware methods rather than bigger word lists.
 
@@ -36,7 +36,7 @@ The full table for all 15 configurations is in [results/REPORT.md](results/REPOR
 
 | Route | What you do | Effect in the benchmark |
 |---|---|---|
-| **A. Type once** | type 30 listed words and pick them | small (fixes 14 test sentences) |
+| **A. Type once to change the default** | type 30 listed words and pick them | small (fixes 14 test sentences) |
 | **B. Add rows** | add 96 learned words to the input method's word database, with a backup | 5.8% fewer avoidable errors on literary text, none broken |
 | **C. Warm-start** | pre-train the adaptive language model on Taiwanese text | with B: 8.8% fewer errors, but some sentences break; **untested on a live Mac** |
 
@@ -59,7 +59,7 @@ The full design is in [docs/benchmark.md](docs/benchmark.md).
 ## What went wrong along the way
 
 These lessons shaped the benchmark more than any single result:
-- **Predicting errors from corpus statistics failed.** A first ranking assumed words missing from an open-source dictionary would also be wrong on Apple. Of the top 157 candidates, Apple got all but 3 right. Measuring errors in context replaced predicting them.
+- **Guessing errors from word lists failed.** Our first plan ranked words to add by corpus frequency, assuming that words missing from an open-source Zhuyin dictionary (libchewing) would also be wrong on Apple. When we typed the top 157 into Apple's engine, it got all but 3 right. So we switched from predicting errors to measuring them: run real sentences through the engine and see what comes out wrong.
 - **Almost half of the exact-match "errors" weren't avoidable errors.** On literary text, 29.7% of sentences differ from the original, but only 16.2% have an error a better input method could avoid. The rest are he/she, variant characters, names, rare words and homophones that need wider context. Ten explicit error classes and a native-speaker review of the 180 most frequent error pairs separate them.
 - **The readings we generate move the headline number by up to 1.5 points.** Getting the input right took three versions:
   - **v0 was too kind to Apple.** It chose single-character readings by Apple's own ranking.
@@ -73,10 +73,10 @@ These lessons shaped the benchmark more than any single result:
 
 Ways to contribute (open an issue):
 - **Hand-check readings.** A sample of about 200 sentences with their generated Zhuyin, to measure the remaining reading error rate. Native Taiwanese Mandarin speakers especially welcome.
-- **Review error pairs.** Is 熱中/熱衷 interchangeable? Is 四破魚 rare? The judgment rules are one line per pair.
+- **Review error pairs.** Is 熱中/熱衷 interchangeable? Are some words in `rules.txt` too rare? The judgment rules are one line per pair.
 - **Add an input method.** libchewing, McBopomofo, Gboard or your own: anything that maps Zhuyin to a sentence can be scored with `benchmark/score.py`.
 - **Add domains.** News, chat and everyday messages are missing, as are openly licensed Taiwanese text sources that could make a fully public test set.
-- **Context-aware methods.** Most remaining errors need more than the neighbouring characters to resolve.
+- **Context-aware methods.** Most remaining errors (e.g. 在/再) need more than the neighbouring characters to resolve. From what we found so far, this seems impossible without modifying Apple's input engine itself.
 
 ## Repository
 
@@ -99,5 +99,3 @@ The design doc describes how to rebuild the sets from the public sources.
 ## Privacy and disclaimer
 
 The user test set is one person's typed phrases. Only aggregate counts are published.
-
-This is an independent research project, not affiliated with Apple. All measurements use scratch copies of the input method's data; no user's dictionary is modified.
