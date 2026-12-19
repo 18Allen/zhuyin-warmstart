@@ -1,3 +1,5 @@
+**English** | [繁體中文](README.zh-TW.md)
+
 # zhuyin-warmstart: a benchmark for Zhuyin input in Taiwan Mandarin, and starters that cut Apple's errors
 
 **How often does the Zhuyin (注音) input method on a Mac pick the wrong characters for real Taiwanese writing, and can a small "starter" reduce that for new users?**
