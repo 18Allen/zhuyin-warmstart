@@ -85,6 +85,8 @@ We used this procedure on one Mac, one experiment at a time, with snapshots befo
 
 ## Route C: warm-start the adaptive language model (untested on a live Mac)
 
+What we did offline, and what "untested on a live Mac" leaves open, is spelled out in the [README appendix](../README.md#appendix-what-tested-offline-and-live-mean).
+
 **What it is:** besides learned rows, the input method keeps an adaptive **word-trigram model**: counts of each word given up to two previous words. It lives in the input method's sandbox container:
 
 ```

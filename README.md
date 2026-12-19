@@ -49,7 +49,7 @@ The full table for all 15 configurations is in [results/REPORT.md](results/REPOR
 |---|---|---|
 | **A. Type once to change the default** | type 30 listed words and pick them | small (fixes 14 test sentences) |
 | **B. Add rows** | add 96 learned words to the input method's word database, with a backup | 5.8% fewer avoidable errors on literary text (the 一 tone shortcut), 2 sentences broken |
-| **C. Warm-start** | pre-train the adaptive language model on Taiwanese text | with B: 8.8% fewer errors, but some sentences break; **untested on a live Mac** |
+| **C. Warm-start** | pre-train the adaptive language model on Taiwanese text | with B: 8.8% fewer errors, but some sentences break; **untested on a live Mac** ([what this means](#appendix-what-tested-offline-and-live-mean)) |
 
 Routes B and C touch undocumented files, so the repository describes the procedure and gives the word list, but no code that edits Apple's data.
 
@@ -110,3 +110,36 @@ The design doc describes how to rebuild the sets from the public sources.
 ## Privacy and disclaimer
 
 The user test set is one person's typed phrases. Only aggregate counts are published.
+
+## Appendix: what "tested offline" and "live" mean
+
+Every number in this repository comes from **offline** runs. "Live" means the real input method running on a Mac, with its own files, its own saving and restarting, and a person typing.
+
+**What we did offline**
+1. **The harness.** A small program of ours loads the same conversion engine the Zhuyin input method uses. It runs in a sandbox with a fake home folder and empty scratch copies of the learning data, so it can't read or change anyone's real input-method files. Checked against the live input method, it gives the same first choice on 98% of 456 typed phrases; the rest come from that user's personal history.
+2. **Rows.** The 96 rows were written into a scratch copy of the learned-word database, which the engine then loaded.
+3. **Warm-start.**
+   - We built model folders from the training sentences with Apple's own model library, in empty scratch folders. The format is the one the input method itself uses.
+   - The engine loaded each folder in place of an empty adaptive model.
+4. **Benchmark.** Each test sentence's Zhuyin was fed to the engine in each of the 15 configurations, and the first output was compared with the original.
+
+**What has and hasn't been done live**
+
+| | Offline (harness) | Live Mac |
+|---|---|---|
+| **Rows** | the 96-row pack, measured on about 21,000 test sentences | earlier experiments added a few test rows to one Mac's real database, with backups. They took effect when typing and survived the input method's saves and a reboot. The 96-row pack itself has not been installed live |
+| **Warm-start** | 15 configurations measured | **never installed on any Mac** |
+
+**Why the warm-start counts as untested.** Installing it live raises questions the offline runs can't answer:
+- **Access:** the real model sits in the input method's protected container. Changing it needs Full Disk Access and a stopped input method.
+- **Loading:** does the running input method pick up a changed model, or overwrite it with its in-memory copy at the next save?
+- **Merging:** adding counts into a user's existing model, which keeps their own typing history, has never been tried. Replacing the model would erase that history.
+- **Decay:** the model keeps decay counters. We don't know whether added counts fade or get trimmed over time.
+- **Real typing:** we don't know how the input method splits a user's typing into words, so we can't predict how added counts interact with later typing.
+
+**What a live test would involve:**
+1. Back up the model folder and stop the input method.
+2. Add counts from a small training set.
+3. Restart the input method.
+4. Type sentences the offline run says should change (為求酒放 → 為求久放), and check again after a save and a restart.
+5. If anything looks wrong, restore the backup.
