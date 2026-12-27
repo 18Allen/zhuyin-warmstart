@@ -5,8 +5,8 @@ This folder has the materials and procedures for the starter methods measured in
 | Route | What you do | Measured effect (benchmark v1.1) | Risk |
 |---|---|---|---|
 | **A. Type once** | Type 30 words from `rows.tsv` and pick them | about a tenth of route B: 14 of its 154 exact-match fixes | none: normal typing |
-| **B. Add rows** | Add all 96 words to the input method's learned-word database | 5.8% fewer avoidable errors on literary text (155 fixed, 2 broken) and 2.8% on web text (27 fixed, none broken) | moderate: edits an undocumented file; back it up |
-| **C. Warm-start** | Pre-train the input method's adaptive language model on Taiwanese text | with B: 8.8% fewer errors on literary text, but about 1 sentence broken for every 2.8 fixed | high: undocumented private interface; **never tested on a live input method** |
+| **B. Add rows** | Add all 96 words to the input method's learned-word database | 5.8% fewer avoidable errors on literary text (155 fixed, 2 broken), 2.8% on web text (27 fixed, none broken) and 2.7% on news (77 fixed, 2 broken) | moderate: edits an undocumented file; back it up |
+| **C. Warm-start** | Pre-train the input method's adaptive language model on text like what you write | with B: 8.8% fewer errors on literary text, but about 1 sentence broken for every 2.8 fixed | high: undocumented private interface; **never tested on a live input method** |
 
 **These routes are unsupported by Apple.** They are documented so you can choose for yourself. The benchmark numbers come from scratch copies of the engine, not from a live Mac. Routes B and C need you to write your own tooling; this repository gives procedures, not code that touches Apple's files.
 
@@ -30,11 +30,7 @@ The table has 96 entries, in the order they should be added (oldest first):
 
 **Scope of this version:** these rows are a **typing-convenience** fix. They let the input method find the intended word when 一 is typed in its base tone, but they don't address errors Apple makes when the tones are typed correctly.
 
-The next version of `rows.tsv` will add rows mined from training-text errors and tested one by one:
-- words Apple is missing (勉強 → 免搶, 嗅聞 → 秀文);
-- wrong defaults between real words (首付 → 首富, 家具 → 加劇), only where they fix more than they break;
-- other tone shortcuts (不必 typed ㄅㄨˋ ㄅㄧˋ → 布幣);
-- frequent phrases where context decides.
+A draft of the next version adds 109 rows mined from training-text errors: missing words (勉強 → 免搶), wrong defaults (家具 → 加劇), other tone shortcuts (進一步 → 近一步) and phrases (不一樣 → 不壹樣). It is held back until a native speaker has reviewed it, because about a third of the new rows are scraps or teach a wrong form.
 
 ---
 
@@ -102,7 +98,7 @@ The model is read and written through Apple's private `LanguageModeling` framewo
 Rows add readings the dictionary lacks. The trigram model re-weights candidates that already exist, depending on context. That's why the two combine.
 
 **How we built the measured warm-starts (offline, on scratch folders):**
-1. **Training text:** sentences of 4–20 Han characters, split at punctuation, with Taiwanese written phonetically, spam, Cantonese and simplified Chinese filtered out. The best result used both sources:
+1. **Training text:** sentences of 4–20 Han characters, split at punctuation, with Taiwanese written phonetically, spam, Cantonese and simplified Chinese filtered out. The first measured models used two sources:
    - **Literary:** the Kaohsiung City literary-award prize collections (打狗鳳邑文學獎 作品集, public PDFs), 28,898 sentences;
    - **Web:** zh-TW web text from C4, 300,004 sentences.
 
@@ -116,9 +112,25 @@ Rows add readings the dictionary lacks. The trigram model re-weights candidates 
 |---|---|---|
 | Literary + web, with route B rows | 8.8% fewer errors (362 fixed, 131 broken) | 7.0% fewer errors (107 fixed, 38 broken) |
 | Web only, without rows | 2.1% fewer (broke 135) | 5.4% fewer (broke 40) |
+| News only, without rows | 0.6% worse (broke 171) | 0.6% worse (broke 67) |
 | Boosting only known error words | 3.4% worse | 4.0% worse |
 
-**Domain matters:** the gain is largest on text like the training text. Every warm-start broke some sentences that stock Apple got right.
+On a news test set (18,200 sentences), the news warm-start gave 11.2% fewer errors (476 fixed, 170 broken); the literary + web one gave 1.8% fewer.
+
+**Choose the text to match your own writing.** This matters more than the amount: 37,000 news sentences did far more for news than 329,000 literary and web sentences. Every warm-start broke some sentences that stock Apple got right.
+
+**The model has a size limit.** Every large model we built stopped growing at 2 MiB, which 37,000 news sentences already reach. So the order matters. Error reduction on the three test sets, without rows:
+
+| Fed in this order | News | Literary | Web |
+|---|---|---|---|
+| 5,000 news sentences | 5.0% | −2.0% (worse) | 0.0% |
+| 10,000 news sentences | 8.2% | −1.9% (worse) | 1.2% |
+| 20,000 news sentences | 9.9% | −2.1% (worse) | 0.2% |
+| 37,000 news sentences | 11.2–11.6% | about −1% (worse) | about −1% (worse) |
+| News, then literary + web | 9.5% | 2.7% | 2.0% |
+| Literary + web, then news | 1.8% | 4.0% | 4.6% |
+
+**Feed the text closest to your own writing first, then general text.** That order kept most of the news gain, helped on all three test sets, and broke the fewest news sentences (124). About 10,000 matching sentences already give most of the gain.
 
 **If you try it on your own Mac (we have not):**
 - Stop the input method and back up the whole `zh_Hant-dynamic.lm` folder.
